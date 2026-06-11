@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conecta Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0066ff;--pd:#0052cc;--pl:#e8f0fe;--s:#fff;--s2:#f4f6fa;--s3:#eef1f7;--b:#e2e8f0;--t1:#0f172a;--t2:#64748b;--tm:#94a3b8;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--sh1:0 1px 3px rgba(0,0,0,.07);--sh2:0 4px 14px rgba(0,0,0,.09);--sh3:0 8px 28px rgba(0,102,255,.13);--r:12px;--r2:8px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--s2);color:var(--t1);min-height:100vh}
+/* TOPBAR */
+.tb{background:var(--s);border-bottom:1px solid var(--b);padding:0 24px;height:60px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:200;box-shadow:var(--sh1)}
+.tb-logo{width:34px;height:34px;background:var(--p);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.tb-title{font-size:14px;font-weight:700}.tb-sub{font-size:11px;color:var(--tm)}
+.tb-sp{flex:1}
+.tb-badge{background:var(--pl);color:var(--p);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+/* BUTTONS */
+.btn{border:none;border-radius:var(--r2);padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--pd)}
+.btn-g{background:var(--s3);color:var(--t2);border:1px solid var(--b)}.btn-g:hover{background:var(--b);color:var(--t1)}
+/* DASHBOARD */
+#dash{display:none}
+.dh{background:var(--s);border-bottom:1px solid var(--b);padding:16px 24px 0;position:sticky;top:60px;z-index:100;box-shadow:var(--sh1)}
+.dh-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.dh-top h1{font-size:18px;font-weight:700}.dh-top p{font-size:12px;color:var(--t2)}
+.tabs{display:flex;gap:0;overflow-x:auto}
+.tab{background:none;border:none;padding:11px 18px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;font-family:inherit}
+.tab:hover{color:var(--p)}.tab.on{color:var(--p);border-bottom-color:var(--p);font-weight:600}
+/* CONTENT */
+.dc{padding:22px;max-width:1500px;margin:0 auto}
+.panel{display:none}.panel.on{display:block}
+/* FILTER BAR */
+.fbar{background:var(--s);border-radius:var(--r);border:1px solid var(--b);padding:14px 18px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;box-shadow:var(--sh1);margin-bottom:20px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.05em}
+.fg select,.fg input{border:1px solid var(--b);border-radius:var(--r2);padding:8px 11px;font-size:12.5px;font-family:inherit;color:var(--t1);background:var(--s);outline:none;min-width:160px;transition:border-color .2s}
+.fg select:focus,.fg input:focus{border-color:var(--p)}
+.finfo{font-size:11px;color:var(--tm);align-self:center;padding-bottom:2px}
+/* SECTION */
+.sl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);margin-bottom:11px;margin-top:26px}
+.sl:first-child{margin-top:0}
+/* KPI GRID */
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:13px;margin-bottom:6px}
+.kc{background:var(--s);border-radius:var(--r);padding:18px 16px;border:1px solid var(--b);box-shadow:var(--sh1);position:relative;overflow:hidden;transition:box-shadow .2s,transform .15s}
+.kc:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,var(--p))}
+.kl{font-size:10px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.kv{font-size:24px;font-weight:700;color:var(--t1);font-family:'Roboto Mono',monospace;line-height:1.1}
+.kv.sm{font-size:19px}
+.ks{font-size:11px;color:var(--t2);margin-top:5px}
+.kdiff{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:5px}
+.up{background:#d1fae5;color:#065f46}.dn{background:#fee2e2;color:#991b1b}.neu{background:var(--s3);color:var(--t2)}
+/* CHART CARDS */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
+.cg3{grid-template-columns:1fr 1fr 1fr}
+.cg1{grid-template-columns:1fr}
+.cc{background:var(--s);border-radius:var(--r);border:1px solid var(--b);box-shadow:var(--sh1);padding:18px}
+.ct{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:3px}
+.cs{font-size:11px;color:var(--tm);margin-bottom:14px}
+.cw{position:relative;height:230px}.cw.t{height:290px}.cw.xl{height:340px}
+/* CHART FILTER ROW */
+.cfr{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.cfr select{border:1px solid var(--b);border-radius:6px;padding:5px 9px;font-size:11px;font-family:inherit;color:var(--t1);background:var(--s);outline:none;cursor:pointer}
+.cfr select:focus{border-color:var(--p)}
+/* TABLE */
+.tc{background:var(--s);border-radius:var(--r);border:1px solid var(--b);box-shadow:var(--sh1);overflow:hidden;margin-top:15px}
+.th{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.th-t{font-size:13px;font-weight:600}
+.ts{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--s2);padding:9px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;position:sticky;top:0}
+tbody tr{border-bottom:1px solid var(--b);transition:background .12s}
+tbody tr:hover{background:var(--s2)}
+tbody td{padding:9px 12px;color:var(--t1);white-space:nowrap}
+.mn{font-family:'Roboto Mono',monospace;font-size:11px}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.c-prod{background:#d1fae5;color:#065f46}.c-camb{background:#fee2e2;color:#991b1b}.c-oth{background:var(--s3);color:var(--t2)}
+/* VAR CELLS */
+.vu{color:var(--ok);font-weight:600}.vd{color:var(--err);font-weight:600}.vn{color:var(--tm)}
+/* SPINNER */
+.sp{display:inline-block;width:16px;height:16px;border:2px solid var(--b);border-top-color:var(--p);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{padding:48px 20px;text-align:center;color:var(--tm);font-size:13px}
+/* SEARCH EQUIPO */
+.eq-card{background:var(--s);border-radius:var(--r);border:1px solid var(--b);padding:18px;box-shadow:var(--sh1);margin-bottom:14px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.eq-grid label{font-size:9px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px}
+.eq-grid span{font-size:12px;font-weight:500;color:var(--t1)}
+@media(max-width:900px){.cg,.cg3{grid-template-columns:1fr}.kg{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.dc{padding:14px}}
+/* PIN SCREEN */
+#pin-screen{position:fixed;inset:0;background:linear-gradient(135deg,#ffffff 0%,#e8f0fe 60%,#ccddff 100%);display:flex;align-items:center;justify-content:center;z-index:9999}
+.pin-card{background:rgba(255,255,255,0.85);backdrop-filter:blur(18px);border:1px solid rgba(0,102,255,0.15);border-radius:24px;padding:44px 40px;text-align:center;width:340px;box-shadow:0 24px 64px rgba(0,102,255,.15)}
+.pin-logo{width:110px;height:auto;margin:0 auto 22px;display:block;filter:drop-shadow(0 4px 12px rgba(0,102,255,.35))}
+.pin-title{color:#fff;font-size:16px;font-weight:700;margin-bottom:4px}
+.pin-sub{color:#94a3b8;font-size:12px;margin-bottom:28px}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:28px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #475569;transition:all .2s}
+.pin-dot.filled{background:#0066ff;border-color:#0066ff;box-shadow:0 0 8px #0066ff88}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pin-btn{background:rgba(0,102,255,0.07);border:1px solid rgba(0,102,255,0.15);border-radius:12px;color:#0f172a;font-size:18px;font-weight:600;padding:14px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.pin-btn:hover{background:rgba(0,102,255,0.25);border-color:#0066ff88}
+.pin-btn:active{transform:scale(.94)}
+.pin-del{grid-column:3;background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.25);color:#fca5a5}
+.pin-del:hover{background:rgba(239,68,68,0.22)}
+.pin-err{color:#f87171;font-size:12px;font-weight:600;min-height:16px;margin-top:4px;opacity:0;transition:opacity .2s}
+.pin-err.show{opacity:1}
+/* TOPBAR LOGO */
+.tb-logo-img{height:32px;width:auto;object-fit:contain}
+</style>
+</head>
+<body>
+<!-- PIN SCREEN -->
+<div id="pin-screen">
+  <div class="pin-card">
+    <img src="logo.png" alt="Conecta Logo" class="pin-logo">
+    <div class="pin-title">Dashboard de Flota</div>
+    <div class="pin-sub">Ingresa tu PIN de acceso</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn" onclick="pinPress('0')" style="grid-column:2">0</button>
+      <button class="pin-btn pin-del" onclick="pinDelete()">⌫</button>
+    </div>
+    <div class="pin-err" id="pin-err">PIN incorrecto. Intenta de nuevo.</div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="tb" style="justify-content:center;position:relative">
+  <img src="logo.png" alt="Conecta Logo" class="tb-logo-img" style="position:absolute;left:50%;transform:translateX(-50%)">
+  <div style="position:absolute;right:24px;display:flex;align-items:center;gap:10px">
+    <div class="tb-badge" id="tb-range">—</div>
+  </div>
+</div>
+
+<!-- DASHBOARD (carga automática desde conecta.json) -->
+
+<!-- DASHBOARD -->
+<div id="dash" style="display:none">
+  <div class="dh">
+    <div class="dh-top">
+      <div><h1 id="d-title">Dashboard de Flota</h1><p id="d-sub">Cargando datos...</p></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="sw('r',this)">📊 Resumen</button>
+      <button class="tab" onclick="sw('v',this)">📄 Volumetría</button>
+      <button class="tab" onclick="sw('f',this)">💰 Facturación</button>
+      <button class="tab" onclick="sw('fl',this)">🖨️ Flota</button>
+      <button class="tab" onclick="sw('b',this)">🔍 Búsqueda</button>
+    </div>
+  </div>
+
+  <div class="dc">
+
+    <!-- ══════════════ RESUMEN ══════════════ -->
+    <div class="panel on" id="p-r">
+      <!-- Filter bar -->
+      <div class="fbar">
+        <div class="fg"><label>Razón Social</label>
+          <select id="r-rs" onchange="buildResumen()"><option value="">Todas</option></select>
+        </div>
+        <div class="fg"><label>Periodo</label>
+          <select id="r-per" onchange="buildResumen()"><option value="">Todos</option></select>
+        </div>
+        <div class="finfo" id="r-finfo">Mostrando todos los datos</div>
+        <button class="btn btn-g" style="font-size:12px;padding:7px 14px" onclick="clearResumen()">Limpiar</button>
+      </div>
+
+      <div class="sl">Último periodo · Volumetría</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#0066ff"><div class="kl">Total Páginas</div><div class="kv" id="k-tp">—</div><div class="ks">último periodo</div><div id="k-tp-d"></div></div>
+        <div class="kc" style="--ac:#64748b"><div class="kl">Páginas B/N</div><div class="kv" id="k-bn">—</div><div class="ks" id="k-bn-p">—</div><div id="k-bn-d"></div></div>
+        <div class="kc" style="--ac:#f59e0b"><div class="kl">Páginas Color</div><div class="kv" id="k-col">—</div><div class="ks" id="k-col-p">—</div><div id="k-col-d"></div></div>
+        <div class="kc" style="--ac:#8b5cf6"><div class="kl">Mix Color %</div><div class="kv" id="k-mix">—</div><div class="ks">color / total</div><div id="k-mix-d"></div></div>
+        <div class="kc" style="--ac:#06b6d4"><div class="kl">Prom. Equipo/Mes</div><div class="kv" id="k-pe">—</div><div class="ks">páginas</div><div id="k-pe-d"></div></div>
+      </div>
+
+      <div class="sl" style="margin-top:22px">Último periodo · Facturación</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#10b981"><div class="kl">Fact. Total (Clic+Base)</div><div class="kv sm" id="k-ft">—</div><div class="ks">último periodo</div><div id="k-ft-d"></div></div>
+        <div class="kc" style="--ac:#3b82f6"><div class="kl">Fact. por Clic</div><div class="kv sm" id="k-fc">—</div><div class="ks">sin renta base</div><div id="k-fc-d"></div></div>
+        <div class="kc" style="--ac:#64748b"><div class="kl">Total Base Fija</div><div class="kv sm" id="k-fb">—</div><div class="ks" id="k-fb-p">—</div><div id="k-fb-d"></div></div>
+        <div class="kc" style="--ac:#475569"><div class="kl">Clic Monocromático</div><div class="kv sm" id="k-cbn">—</div><div class="ks">S/ 0.04640 × Vol. B/N</div><div id="k-cbn-d"></div></div>
+        <div class="kc" style="--ac:#d97706"><div class="kl">Clic Color</div><div class="kv sm" id="k-ccol">—</div><div class="ks">S/ 0.34695 × Vol. Color</div><div id="k-ccol-d"></div></div>
+        <div class="kc" style="--ac:#ef4444"><div class="kl">Ratio Base/Clic</div><div class="kv" id="k-rb">—</div><div class="ks">fija vs variable</div></div>
+      </div>
+
+      <div class="sl" style="margin-top:22px">Flota · Estado de equipos</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#10b981"><div class="kl">En Producción</div><div class="kv" id="k-prod">—</div><div class="ks">series únicas activas</div></div>
+        <div class="kc" style="--ac:#ef4444"><div class="kl">Cambiados</div><div class="kv" id="k-camb">—</div><div class="ks">reemplazos</div></div>
+        <div class="kc" style="--ac:#f59e0b"><div class="kl">Con 0 Páginas</div><div class="kv" id="k-inac">—</div><div class="ks">registros inactivos</div></div>
+        <div class="kc" style="--ac:#0066ff"><div class="kl">Periodos</div><div class="kv" id="k-per">—</div><div class="ks" id="k-per-r">—</div></div>
+      </div>
+
+      <!-- Full-width fact chart -->
+      <div class="sl" style="margin-top:22px">Histórico de Facturación</div>
+      <div class="cc cg1">
+        <div class="ct">Facturación mensual (Clic + Base)</div>
+        <div class="cs">Evolución acumulada del periodo completo</div>
+        <div class="cw t"><canvas id="ch-fact-full"></canvas></div>
+      </div>
+      <!-- Clic breakdown chart -->
+      <div class="cc cg1" style="margin-top:15px">
+        <div class="ct">Composición del Clic — Monocromático vs Color</div>
+        <div class="cs">Facturación por Clic B/N (S/ 0.04640/pág) y Color (S/ 0.34695/pág) por periodo</div>
+        <div class="cw t"><canvas id="ch-clic-breakdown-r"></canvas></div>
+      </div>
+
+      <!-- Vol + Fact por RS -->
+      <div class="cg" style="margin-top:15px">
+        <div class="cc">
+          <div class="ct">Volumetría por Razón Social</div><div class="cs">Páginas totales acumuladas</div>
+          <div class="cw"><canvas id="ch-vol-rs"></canvas></div>
+        </div>
+        <div class="cc">
+          <div class="ct">Facturación por Razón Social</div><div class="cs">S/ Clic + Base acumulado</div>
+          <div class="cw"><canvas id="ch-fact-rs"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Top vol + top fact con filtro RS/Sede -->
+      <div class="cg" style="margin-top:15px">
+        <div class="cc">
+          <div class="ct">Top Volumetría</div>
+          <div class="cfr">
+            <span style="font-size:11px;color:var(--tm)">Agrupar por:</span>
+            <select id="top-vol-grp" onchange="buildTopVol()"><option value="serie">Serie</option><option value="area">Sede/Área</option><option value="rs">Razón Social</option></select>
+            <select id="top-vol-rs" onchange="buildTopVol()"><option value="">Todas las RS</option></select>
+          </div>
+          <div class="cw t"><canvas id="ch-top-vol"></canvas></div>
+        </div>
+        <div class="cc">
+          <div class="ct">Top Facturación</div>
+          <div class="cfr">
+            <span style="font-size:11px;color:var(--tm)">Agrupar por:</span>
+            <select id="top-fact-grp" onchange="buildTopFact()"><option value="serie">Serie</option><option value="area">Sede/Área</option><option value="rs">Razón Social</option></select>
+            <select id="top-fact-rs" onchange="buildTopFact()"><option value="">Todas las RS</option></select>
+          </div>
+          <div class="cw t"><canvas id="ch-top-fact"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Estado equipos -->
+      <div class="cg" style="margin-top:15px">
+        <div class="cc">
+          <div class="ct">Equipos por Estado</div><div class="cs">Distribución de la flota</div>
+          <div class="cw"><canvas id="ch-estado"></canvas></div>
+        </div>
+        <div class="cc">
+          <div class="ct">Evolución de Volumetría</div><div class="cs">B/N vs Color mensual</div>
+          <div class="cw"><canvas id="ch-vol-ev"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ VOLUMETRÍA ══════════════ -->
+    <div class="panel" id="p-v">
+      <!-- Filtros -->
+      <div class="fbar">
+        <div class="fg"><label>Razón Social</label>
+          <select id="v-rs" onchange="buildVol()"><option value="">Todas</option></select>
+        </div>
+        <div class="fg"><label>Periodo</label>
+          <select id="v-per" onchange="buildVol()"><option value="">Todos</option></select>
+        </div>
+        <div class="finfo" id="v-finfo">Mostrando todos los datos</div>
+        <button class="btn btn-g" style="font-size:12px;padding:7px 14px" onclick="clearFilt('v')">Limpiar</button>
+      </div>
+
+      <!-- Gráfico línea histórico + buscador — PRIMER ELEMENTO -->
+      <div class="cc" style="margin-bottom:15px">
+        <div class="ct">Histórico de Volumen</div>
+        <div class="cfr">
+          <input type="text" id="v-search" placeholder="Serie, modelo o razón social..." oninput="buildVolLine()" style="border:1px solid var(--b);border-radius:6px;padding:5px 10px;font-size:11px;font-family:inherit;outline:none;min-width:220px"/>
+          <button class="btn btn-g" style="font-size:11px;padding:5px 10px" onclick="document.getElementById('v-search').value='';buildVolLine()">✕</button>
+        </div>
+        <div class="cw xl"><canvas id="ch-vol-line"></canvas></div>
+      </div>
+
+      <!-- KPIs periodo -->
+      <div class="sl">KPIs del periodo filtrado</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#0066ff"><div class="kl">Total Páginas</div><div class="kv" id="vk-tp">—</div><div class="ks" id="vk-tp-s">—</div></div>
+        <div class="kc" style="--ac:#64748b"><div class="kl">Páginas B/N</div><div class="kv" id="vk-bn">—</div><div class="ks" id="vk-bn-s">—</div></div>
+        <div class="kc" style="--ac:#f59e0b"><div class="kl">Páginas Color</div><div class="kv" id="vk-col">—</div><div class="ks" id="vk-col-s">—</div></div>
+        <div class="kc" style="--ac:#8b5cf6"><div class="kl">Mix Color</div><div class="kv" id="vk-mix">—</div><div class="ks">color / total</div></div>
+        <div class="kc" style="--ac:#06b6d4"><div class="kl">Prom./Equipo</div><div class="kv" id="vk-pe">—</div><div class="ks">páginas</div></div>
+      </div>
+
+      <!-- Variación tabla -->
+      <div class="sl" style="margin-top:22px">Variación mensual de Volumetría</div>
+      <div class="tc"><div class="th"><div class="th-t">Δ% mes a mes — B/N, Color y Total</div></div>
+        <div class="ts"><table id="tb-var-vol"></table></div></div>
+
+      <!-- Charts vol -->
+      <div class="cg" style="margin-top:15px">
+        <div class="cc"><div class="ct">Δ% B/N mensual</div><div class="cs">Variación respecto al mes anterior</div><div class="cw"><canvas id="ch-var-bn"></canvas></div></div>
+        <div class="cc"><div class="ct">Δ% Color mensual</div><div class="cs">Variación respecto al mes anterior</div><div class="cw"><canvas id="ch-var-col"></canvas></div></div>
+      </div>
+
+      <!-- Top vol por sede -->
+      <div class="sl" style="margin-top:22px">Top Sedes por Volumen</div>
+      <div class="cc">
+        <div class="cfr"><span style="font-size:11px;color:var(--tm)">Periodo:</span>
+          <select id="v-top-per" onchange="buildVTopSede()"><option value="">Todos</option></select>
+        </div>
+        <div class="cw t"><canvas id="ch-v-sede"></canvas></div>
+      </div>
+
+      <!-- Resumen mensual -->
+      <div class="sl" style="margin-top:22px">Resumen mensual</div>
+      <div class="tc"><div class="th"><div class="th-t">Detalle mensual de volumetría</div></div>
+        <div class="ts"><table id="tb-vol-mes"></table></div></div>
+    </div>
+
+    <!-- ══════════════ FACTURACIÓN ══════════════ -->
+    <div class="panel" id="p-f">
+      <div class="fbar">
+        <div class="fg"><label>Razón Social</label>
+          <select id="f-rs" onchange="buildFact()"><option value="">Todas</option></select>
+        </div>
+        <div class="fg"><label>Periodo</label>
+          <select id="f-per" onchange="buildFact()"><option value="">Todos</option></select>
+        </div>
+        <div class="finfo" id="f-finfo">Mostrando todos los datos</div>
+        <button class="btn btn-g" style="font-size:12px;padding:7px 14px" onclick="clearFilt('f')">Limpiar</button>
+      </div>
+
+      <!-- Gráfico línea histórico fact -->
+      <div class="cc" style="margin-bottom:15px">
+        <div class="ct">Histórico de Facturación</div>
+        <div class="cfr">
+          <input type="text" id="f-search" placeholder="Serie, modelo o razón social..." oninput="buildFactLine()" style="border:1px solid var(--b);border-radius:6px;padding:5px 10px;font-size:11px;font-family:inherit;outline:none;min-width:220px"/>
+          <button class="btn btn-g" style="font-size:11px;padding:5px 10px" onclick="document.getElementById('f-search').value='';buildFactLine()">✕</button>
+        </div>
+        <div class="cw xl"><canvas id="ch-fact-line"></canvas></div>
+      </div>
+
+      <!-- KPIs fact -->
+      <div class="sl">KPIs del periodo filtrado</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#10b981"><div class="kl">Fact. Total</div><div class="kv sm" id="fk-ft">—</div><div class="ks" id="fk-ft-s">—</div></div>
+        <div class="kc" style="--ac:#3b82f6"><div class="kl">Fact. por Clic</div><div class="kv sm" id="fk-fc">—</div><div class="ks">sin base</div></div>
+        <div class="kc" style="--ac:#64748b"><div class="kl">Total Base</div><div class="kv sm" id="fk-fb">—</div><div class="ks" id="fk-fb-p">—</div></div>
+        <div class="kc" style="--ac:#475569"><div class="kl">Clic Monocromático</div><div class="kv sm" id="fk-cbn">—</div><div class="ks">S/ 0.04640 × Vol. B/N</div><div id="fk-cbn-d"></div></div>
+        <div class="kc" style="--ac:#d97706"><div class="kl">Clic Color</div><div class="kv sm" id="fk-ccol">—</div><div class="ks">S/ 0.34695 × Vol. Color</div><div id="fk-ccol-d"></div></div>
+        <div class="kc" style="--ac:#f97316"><div class="kl">Costo/Página</div><div class="kv" id="fk-cp">—</div><div class="ks">promedio</div></div>
+        <div class="kc" style="--ac:#8b5cf6"><div class="kl">Ratio Base/Clic</div><div class="kv" id="fk-rb">—</div><div class="ks">fija vs variable</div></div>
+      </div>
+
+      <!-- Variación tabla -->
+      <div class="sl" style="margin-top:22px">Variación mensual de Facturación</div>
+      <div class="tc"><div class="th"><div class="th-t">Δ% mes a mes — B/N, Color y Total</div></div>
+        <div class="ts"><table id="tb-var-fact"></table></div></div>
+
+      <!-- Charts fact -->
+      <div class="cg" style="margin-top:15px">
+        <div class="cc"><div class="ct">Δ% Facturación mensual</div><div class="cs">Variación Clic + Base</div><div class="cw"><canvas id="ch-var-fact"></canvas></div></div>
+        <div class="cc"><div class="ct">Composición (Base vs Clic)</div><div class="cs">Por periodo</div><div class="cw"><canvas id="ch-comp-fact"></canvas></div></div>
+      </div>
+
+      <!-- Clic breakdown chart -->
+      <div class="cc cg1" style="margin-top:15px">
+        <div class="ct">Composición del Clic — Monocromático vs Color</div>
+        <div class="cs">Facturación por Clic B/N (S/ 0.04640/pág) y Color (S/ 0.34695/pág) por periodo</div>
+        <div class="cw t"><canvas id="ch-clic-breakdown-f"></canvas></div>
+      </div>
+      <!-- Top fact por sede -->
+      <div class="sl" style="margin-top:22px">Top Sedes por Facturación</div>
+      <div class="cc">
+        <div class="cfr"><span style="font-size:11px;color:var(--tm)">Periodo:</span>
+          <select id="f-top-per" onchange="buildFTopSede()"><option value="">Todos</option></select>
+        </div>
+        <div class="cw t"><canvas id="ch-f-sede"></canvas></div>
+      </div>
+
+      <!-- Resumen mensual fact -->
+      <div class="sl" style="margin-top:22px">Resumen mensual</div>
+      <div class="tc"><div class="th"><div class="th-t">Detalle mensual de facturación</div></div>
+        <div class="ts"><table id="tb-fact-mes"></table></div></div>
+    </div>
+
+    <!-- ══════════════ FLOTA ══════════════ -->
+    <div class="panel" id="p-fl">
+      <div class="sl">Estado de la flota</div>
+      <div class="kg">
+        <div class="kc" style="--ac:#10b981"><div class="kl">En Producción</div><div class="kv" id="fl-prod">—</div><div class="ks">equipos únicos</div></div>
+        <div class="kc" style="--ac:#ef4444"><div class="kl">Cambiados</div><div class="kv" id="fl-camb">—</div><div class="ks">en el periodo</div></div>
+        <div class="kc" style="--ac:#f59e0b"><div class="kl">Inactivos (0 pág)</div><div class="kv" id="fl-inac">—</div><div class="ks">registros</div></div>
+        <div class="kc" style="--ac:#8b5cf6"><div class="kl">Modelos distintos</div><div class="kv" id="fl-mod">—</div><div class="ks">en flota</div></div>
+      </div>
+      <div class="cg" style="margin-top:15px">
+        <div class="cc"><div class="ct">Equipos por Estado</div><div class="cs">Distribución flota</div><div class="cw"><canvas id="ch-fl-estado"></canvas></div></div>
+        <div class="cc"><div class="ct">Facturación por Área/Sede</div><div class="cs">Acumulado del periodo</div><div class="cw t"><canvas id="ch-fl-area"></canvas></div></div>
+      </div>
+      <div class="sl" style="margin-top:22px">Detalle de equipos</div>
+      <div class="tc"><div class="th"><div class="th-t">Flota completa — acumulado del periodo</div></div>
+        <div class="ts"><table id="tb-flota"></table></div></div>
+    </div>
+
+    <!-- ══════════════ BÚSQUEDA ══════════════ -->
+    <div class="panel" id="p-b">
+      <div class="fbar">
+        <div class="fg"><label>Serie o Modelo</label><input type="text" id="b-q" placeholder="Escribe número de serie o modelo..." oninput="runSearch()"/></div>
+        <div class="fg" style="min-width:180px"><label>Razón Social</label><select id="b-rs" onchange="runSearch()"><option value="">Todas</option></select></div>
+        <button class="btn btn-g" style="font-size:12px;padding:7px 14px" onclick="clearSearch()">Limpiar</button>
+      </div>
+      <div id="b-results"><div class="empty"><svg width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="#cbd5e1" stroke-width="1.5" style="margin:0 auto 8px;display:block"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>Escribe una serie o modelo para ver su histórico completo</div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA & STATE
+// ══════════════════════════════════════════════════════
+let D = [], CH = {};
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const CLIC_BN    = 0.04640;
+const CLIC_COLOR = 0.34695;
+const PIN_CORRECT = '1234';
+
+// ══════════════════════════════════════════════════════
+// PIN
+// ══════════════════════════════════════════════════════
+let pinValue = '';
+function pinPress(digit) {
+  if (pinValue.length >= 4) return;
+  pinValue += digit;
+  updateDots();
+  if (pinValue.length === 4) setTimeout(checkPin, 120);
+}
+function pinDelete() {
+  pinValue = pinValue.slice(0,-1);
+  updateDots();
+  document.getElementById('pin-err').classList.remove('show');
+}
+function updateDots() {
+  for (let i=0;i<4;i++) {
+    document.getElementById('pd'+i).classList.toggle('filled', i < pinValue.length);
+  }
+}
+function checkPin() {
+  if (pinValue === PIN_CORRECT) {
+    const ps = document.getElementById('pin-screen');
+    ps.style.transition = 'opacity .4s';
+    ps.style.opacity = '0';
+    setTimeout(() => { ps.style.display='none'; }, 400);
+    loadJSON();
+  } else {
+    document.getElementById('pin-err').classList.add('show');
+    document.querySelectorAll('.pin-dot').forEach(d=>d.style.background='#ef4444');
+    setTimeout(() => {
+      pinValue = '';
+      updateDots();
+      document.querySelectorAll('.pin-dot').forEach(d=>d.style.background='');
+    }, 600);
+  }
+}
+// Keyboard support
+document.addEventListener('keydown', e => {
+  const ps = document.getElementById('pin-screen');
+  if (!ps || ps.style.display==='none') return;
+  if (e.key >= '0' && e.key <= '9') pinPress(e.key);
+  else if (e.key === 'Backspace') pinDelete();
+});
+
+// ══════════════════════════════════════════════════════
+// LOAD JSON
+// ══════════════════════════════════════════════════════
+function loadJSON() {
+  document.getElementById('dash').style.display = 'block';
+  fetch('conecta.json')
+    .then(r => { if(!r.ok) throw new Error('No se pudo leer conecta.json ('+r.status+')'); return r.json(); })
+    .then(raw => {
+      D = raw.map(normalizeRow).filter(r => r.mes !== '?');
+      initDash();
+    })
+    .catch(err => {
+      document.getElementById('d-sub').textContent = '❌ Error: ' + err.message;
+      console.error(err);
+    });
+}
+
+function normalizeRow(r) {
+  const keys = Object.keys(r);
+  const n = k => { const v = r[k]; return typeof v === 'number' ? v : parseFloat(String(v||'0').replace(',','.')) || 0; };
+
+  const pRaw = r['Periodo'] || '';
+  let periodo;
+  if (typeof pRaw === 'string' && pRaw.length >= 7) {
+    const parts = pRaw.split(/[-\/\s]/);
+    periodo = new Date(Date.UTC(+parts[0], +parts[1] - 1, 1));
+  } else {
+    periodo = new Date(pRaw);
+  }
+
+  const mes = (periodo && !isNaN(periodo))
+    ? `${MONTHS[periodo.getUTCMonth()]} ${periodo.getUTCFullYear()}`
+    : '?';
+  const mesSort = (periodo && !isNaN(periodo))
+    ? `${periodo.getUTCFullYear()}-${String(periodo.getUTCMonth()+1).padStart(2,'0')}`
+    : '?';
+
+  return {
+    periodo, mes, mesSort,
+    ciudad: r['Ciudad']||'', distrito: r['Distrito']||'',
+    tienda: r['Tienda']||'', area: r['Area']||'',
+    modelo: (r['Modelo']||'').trim(), serie: r['Serie']||'', ip: r['Ip']||'',
+    base: n('Base'), estado: (r['Estado']||'').trim(),
+    inicioBN: n('Inicio B/N'), finBN: n('Fin B/N'),
+    paginasBN: n('Páginas B/N'),
+    inicioColor: n('Inicio Color'), finColor: n('Fin Color'),
+    paginasColor: n('Páginas Color'),
+    totalPaginas: n('Total Páginas'),
+    precioBN: n('Precio B/N'),
+    precioColor: n('Precio Color'),
+    total: n('Total'),
+    clicBase: n('Clic + Base'),
+    razonSocial: r['Razon Social']||'',
+    codSap: r['Cod Sap']||'',
+  };
+}
+
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+function initDash() {
+  const meses = uniqMes();
+  document.getElementById('dash').style.display = 'block';
+  document.getElementById('tb-range').textContent = `${meses[0]} → ${meses[meses.length-1]}`;
+  document.getElementById('d-title').textContent = 'Dashboard de Flota de Impresión';
+  document.getElementById('d-sub').textContent = `${D.length} registros · ${meses.length} periodos · ${meses[0]} → ${meses[meses.length-1]}`;
+  fillSelects();
+  buildResumen();
+  buildVol();
+  buildFact();
+  buildFlota();
+}
+
+function fillSelects() {
+  const rs = uniq('razonSocial');
+  const meses = uniqMes();
+
+  // All RS selects
+  ['r-rs','v-rs','f-rs','b-rs','top-vol-rs','top-fact-rs'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    const cur = el.value;
+    el.innerHTML = '<option value="">Todas</option>';
+    rs.forEach(r => { const o = new Option(r,r); el.appendChild(o); });
+    el.value = cur;
+  });
+
+  // Periodo selects
+  ['r-per','v-per','f-per','v-top-per','f-top-per'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.innerHTML = '<option value="">Todos</option>';
+    meses.forEach(m => el.appendChild(new Option(m, m)));
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function uniq(field) { return [...new Set(D.map(r => r[field]).filter(Boolean))]; }
+function uniqMes() { return [...new Set(D.map(r => r.mesSort))].sort().map(ms => D.find(r => r.mesSort===ms).mes); }
+function uniqMesSort() { return [...new Set(D.map(r => r.mesSort))].sort(); }
+function sumF(arr, f) { return arr.reduce((a,r) => a + (r[f]||0), 0); }
+function fmt(n) { return Math.round(n).toLocaleString('es-PE'); }
+function fmtD(n) { return n.toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function pct(a,b) { return b ? (a/b*100).toFixed(1)+'%' : '0.0%'; }
+function s(id,v) { const e = document.getElementById(id); if(e) e.textContent = v; }
+function calcVar(arr) { return arr.slice(1).map((v,i) => arr[i]===0 ? 0 : +((v-arr[i])/arr[i]*100).toFixed(1)); }
+function varCell(v) {
+  if (v===0) return `<span class="vn">—</span>`;
+  return `<span class="${v>0?'vu':'vd'}">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(1)}%</span>`;
+}
+function diffBadge(curr, prev) {
+  if (!prev || prev===0) return '';
+  const d = ((curr-prev)/prev*100).toFixed(1);
+  const cls = d>0?'up':d<0?'dn':'neu';
+  const arr = d>0?'▲':d<0?'▼':'—';
+  return `<div class="kdiff ${cls}">${arr} ${Math.abs(d)}% vs periodo ant.</div>`;
+}
+function filterData(rsFilter, perFilter) {
+  let src = D;
+  if (rsFilter) src = src.filter(r => r.razonSocial === rsFilter);
+  if (perFilter) src = src.filter(r => r.mes === perFilter);
+  return src;
+}
+function getMesData(src) {
+  const mesSort = [...new Set(D.map(r=>r.mesSort))].sort();
+  return mesSort.map(ms => {
+    const rows = src.filter(r => r.mesSort === ms);
+    const allRows = D.filter(r => r.mesSort === ms); // for equipo count
+    return {
+      mes: D.find(r=>r.mesSort===ms)?.mes||ms, ms,
+      bn: sumF(rows,'paginasBN'), color: sumF(rows,'paginasColor'),
+      total: sumF(rows,'totalPaginas'), fact: sumF(rows,'clicBase'),
+      clic: sumF(rows,'total'), base: sumF(rows,'base'),
+      precioBN: sumF(rows,'precioBN'), precioColor: sumF(rows,'precioColor'),
+      equipos: rows.length,
+    };
+  });
+}
+function mkChart(id, type, data, opts={}) {
+  if (CH[id]) CH[id].destroy();
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  CH[id] = new Chart(canvas, {
+    type, data,
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: opts.legend!==false && (type==='doughnut'||type==='pie'||(data.datasets&&data.datasets.length>1)), position:'top',
+          labels:{font:{family:'Inter',size:11},boxWidth:11,padding:9}},
+        tooltip: {
+          backgroundColor:'#0f172a', titleFont:{family:'Inter',size:12}, bodyFont:{family:'Inter',size:11},
+          callbacks: {
+            label: ctx => {
+              const base = ` ${ctx.dataset.label||''}: `;
+              if (opts.yLabel==='S/') return base + `S/ ${Number(ctx.raw).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+              if (opts.yLabel==='%') return base + `${ctx.raw}%`;
+              if (type==='doughnut'||type==='pie') return ` ${ctx.label}: ${fmt(ctx.raw)}`;
+              return base + Number(ctx.raw).toLocaleString('es-PE');
+            },
+            ...(opts.extraTooltip||{})
+          }
+        },
+        datalabels: undefined
+      },
+      scales: (type==='doughnut'||type==='pie') ? {} : {
+        x: { stacked:!!opts.stacked, grid:{display:opts.indexAxis==='y'}, ticks:{font:{family:'Inter',size:10},color:'#94a3b8',maxRotation:opts.indexAxis==='y'?0:35} },
+        y: { stacked:!!opts.stacked, grid:{color:'#f1f5f9'}, display:opts.indexAxis!=='y',
+          ticks:{font:{family:'Inter',size:10},color:'#94a3b8',
+            callback: v => opts.yLabel==='S/' ? `S/ ${v.toLocaleString('es-PE',{maximumFractionDigits:0})}` : opts.yLabel==='%' ? `${v}%` : v.toLocaleString('es-PE')
+          }
+        },
+        ...(opts.indexAxis==='y'?{ x:{grid:{color:'#f1f5f9'},ticks:{font:{family:'Inter',size:10},color:'#94a3b8',callback:v=>opts.yLabel==='S/'?`S/${v.toLocaleString('es-PE',{maximumFractionDigits:0})}`:v.toLocaleString('es-PE')}}}:{})
+      },
+      indexAxis: opts.indexAxis||'x',
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// RESUMEN
+// ══════════════════════════════════════════════════════
+function clearResumen() {
+  document.getElementById('r-rs').value = '';
+  document.getElementById('r-per').value = '';
+  buildResumen();
+}
+
+function buildResumen() {
+  const rs  = document.getElementById('r-rs').value;
+  const per = document.getElementById('r-per').value;
+  const info = document.getElementById('r-finfo');
+  const parts = [rs, per].filter(Boolean);
+  if (info) info.textContent = parts.length ? `Filtrando: ${parts.join(' · ')}` : 'Mostrando todos los datos';
+
+  // For cards/charts (respects both RS and Periodo filter)
+  let src = D;
+  if (rs)  src = src.filter(r => r.razonSocial === rs);
+  if (per) src = src.filter(r => r.mes === per);
+  const mesSort = [...new Set(D.map(r=>r.mesSort))].sort();
+  // When a specific period is selected, use it as "last" and its predecessor as "prev"
+  const filteredMes = per
+    ? [per]
+    : [...new Set(src.map(r=>r.mes))];
+  const allMesSorted = mesSort.map(ms => D.find(r=>r.mesSort===ms).mes);
+  const lastMesLabel = per || allMesSorted[allMesSorted.length-1];
+  const lastMesIdx   = allMesSorted.indexOf(lastMesLabel);
+  const prevMesLabel = lastMesIdx > 0 ? allMesSorted[lastMesIdx-1] : null;
+
+  const last = src.filter(r => r.mes === lastMesLabel);
+  const prev = prevMesLabel
+    ? (rs ? D.filter(r=>r.razonSocial===rs&&r.mes===prevMesLabel) : D.filter(r=>r.mes===prevMesLabel))
+    : [];
+
+  // Last period KPIs
+  const ltp = sumF(last,'totalPaginas'), ptp = sumF(prev,'totalPaginas');
+  const lbn = sumF(last,'paginasBN'), pbn = sumF(prev,'paginasBN');
+  const lcol = sumF(last,'paginasColor'), pcol = sumF(prev,'paginasColor');
+  const lft = sumF(last,'clicBase'), pft = sumF(prev,'clicBase');
+  const lfc = sumF(last,'total'), pfc = sumF(prev,'total');
+  const lfb = sumF(last,'base'), pfb = sumF(prev,'base');
+  const equiposCount = [...new Set(last.map(r=>r.serie))].length || 1;
+
+  s('k-tp', fmt(ltp)); document.getElementById('k-tp-d').innerHTML = diffBadge(ltp,ptp);
+  s('k-bn', fmt(lbn)); s('k-bn-p', pct(lbn,ltp)+' del total'); document.getElementById('k-bn-d').innerHTML = diffBadge(lbn,pbn);
+  s('k-col', fmt(lcol)); s('k-col-p', pct(lcol,ltp)+' del total'); document.getElementById('k-col-d').innerHTML = diffBadge(lcol,pcol);
+  s('k-mix', pct(lcol,ltp)); document.getElementById('k-mix-d').innerHTML = diffBadge(lcol/Math.max(ltp,1), pcol/Math.max(ptp,1));
+  const promEq = Math.round(ltp/equiposCount);
+  s('k-pe', fmt(promEq)); document.getElementById('k-pe-d').innerHTML = diffBadge(promEq, Math.round(ptp/Math.max([...new Set(prev.map(r=>r.serie))].length,1)));
+
+  s('k-ft', `S/ ${fmtD(lft)}`); document.getElementById('k-ft-d').innerHTML = diffBadge(lft,pft);
+  s('k-fc', `S/ ${fmtD(lfc)}`); document.getElementById('k-fc-d').innerHTML = diffBadge(lfc,pfc);
+  s('k-fb', `S/ ${fmtD(lfb)}`);
+  s('k-fb-p', (lft ? (lfb/lft*100).toFixed(1)+'% de la fact.' : '—'));
+  document.getElementById('k-fb-d').innerHTML = diffBadge(lfb,pfb);
+  const cPag = ltp ? lfc/ltp : 0, pCPag = ptp ? pfc/ptp : 0;
+  s('k-rb', lft ? (lfb/lft*100).toFixed(1)+'% / '+(lfc/lft*100).toFixed(1)+'%' : '—');
+
+  // Clic BN & Color cards (Resumen)
+  const lClicBN  = sumF(last,'paginasBN')  * CLIC_BN;
+  const lClicCol = sumF(last,'paginasColor') * CLIC_COLOR;
+  const pClicBN  = sumF(prev,'paginasBN')  * CLIC_BN;
+  const pClicCol = sumF(prev,'paginasColor') * CLIC_COLOR;
+  s('k-cbn',  `S/ ${fmtD(lClicBN)}`);  document.getElementById('k-cbn-d').innerHTML  = diffBadge(lClicBN,  pClicBN);
+  s('k-ccol', `S/ ${fmtD(lClicCol)}`); document.getElementById('k-ccol-d').innerHTML = diffBadge(lClicCol, pClicCol);
+
+  // Flota KPIs (always all data)
+  const seriesProd = [...new Set(D.filter(r=>r.estado.toLowerCase().includes('prod')).map(r=>r.serie))];
+  const seriesCamb = [...new Set(D.filter(r=>r.estado.toLowerCase().includes('camb')).map(r=>r.serie))];
+  s('k-prod', seriesProd.length); s('k-camb', seriesCamb.length||'0');
+  s('k-inac', D.filter(r=>r.totalPaginas===0).length);
+  const meses = uniqMes();
+  s('k-per', meses.length); s('k-per-r', `${meses[0]} → ${meses[meses.length-1]}`);
+
+  // Charts resumen
+  // Full-width line chart: RS filter only (ignores periodo filter)
+  const srcForLine = rs ? D.filter(r=>r.razonSocial===rs) : D;
+  const mesDataLine = getMesData(srcForLine);
+  const mLabelsLine = mesDataLine.map(m=>m.mes);
+  const varFactLine = [null, ...calcVar(mesDataLine.map(m=>m.fact))];
+  mkChart('ch-fact-full','line',{
+    labels: mLabelsLine,
+    datasets:[{label:'Clic + Base',data:mesDataLine.map(m=>m.fact),borderColor:'#10b981',backgroundColor:'#10b98118',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#10b981'}]
+  },{yLabel:'S/',legend:false,
+    extraTooltip:{afterLabel: ctx=>{const v=varFactLine[ctx.dataIndex];return v!=null?`Δ vs anterior: ${v>0?'▲':'▼'} ${Math.abs(v)}%`:''}}
+  });
+
+  // All other charts use src (RS + periodo filtered)
+  const mesData = getMesData(src);
+  const mLabels = mesData.map(m=>m.mes);
+
+  // Vol by RS
+  const rsAll = uniq('razonSocial');
+  mkChart('ch-vol-rs','doughnut',{
+    labels:rsAll,
+    datasets:[{data:rsAll.map(r=>sumF(D.filter(x=>x.razonSocial===r),'totalPaginas')),backgroundColor:['#0066ff','#10b981','#f59e0b','#8b5cf6'],borderWidth:0,hoverOffset:5}]
+  },{});
+  mkChart('ch-fact-rs','bar',{
+    labels:rsAll,
+    datasets:[{label:'S/ Clic+Base',data:rsAll.map(r=>sumF(D.filter(x=>x.razonSocial===r),'clicBase')),backgroundColor:['#0066ff','#10b981','#f59e0b'],borderRadius:6}]
+  },{yLabel:'S/',legend:false});
+
+  // Estado equipos
+  const estados = uniq('estado');
+  mkChart('ch-estado','doughnut',{
+    labels:estados,
+    datasets:[{data:estados.map(e=>[...new Set(D.filter(r=>r.estado===e).map(r=>r.serie))].length),backgroundColor:['#10b981','#ef4444','#f59e0b','#64748b'],borderWidth:0,hoverOffset:5}]
+  },{});
+
+  // Vol evolution
+  mkChart('ch-vol-ev','bar',{
+    labels:mLabels,
+    datasets:[
+      {label:'B/N',data:mesData.map(m=>m.bn),backgroundColor:'#0066ff88',borderColor:'#0066ff',borderWidth:1.5,borderRadius:3,stack:'v'},
+      {label:'Color',data:mesData.map(m=>m.color),backgroundColor:'#f59e0b88',borderColor:'#f59e0b',borderWidth:1.5,borderRadius:3,stack:'v'},
+    ]
+  },{stacked:true});
+
+  buildTopVol();
+  buildTopFact();
+
+  // Clic breakdown chart Resumen
+  const mesDataR = getMesData(src);
+  buildClicBreakdown('ch-clic-breakdown-r', mesDataR);
+}
+
+function buildTopVol() {
+  const grp = document.getElementById('top-vol-grp').value;
+  const rs = document.getElementById('top-vol-rs').value;
+  const src = rs ? D.filter(r=>r.razonSocial===rs) : D;
+
+  const keyFn = r => grp==='area' ? r.area : grp==='rs' ? r.razonSocial : r.serie;
+  const keys = [...new Set(src.map(keyFn))];
+  const mesSort = uniqMesSort();
+  const data = keys.map(k => {
+    const rows = src.filter(r=>keyFn(r)===k);
+    const total = sumF(rows,'totalPaginas');
+    // Prev period
+    const lastMs = mesSort[mesSort.length-1], prevMs = mesSort[mesSort.length-2];
+    const lastV = sumF(rows.filter(r=>r.mesSort===lastMs),'totalPaginas');
+    const prevV = sumF(rows.filter(r=>r.mesSort===prevMs),'totalPaginas');
+    const diff = prevV ? ((lastV-prevV)/prevV*100).toFixed(1) : null;
+    return {k, total, diff};
+  }).sort((a,b)=>b.total-a.total).slice(0,10);
+
+  mkChart('ch-top-vol','bar',{
+    labels: data.map(d=>d.k),
+    datasets:[{label:'Páginas',data:data.map(d=>d.total),backgroundColor:'#0066ff88',borderColor:'#0066ff',borderWidth:1.5,borderRadius:5}]
+  },{indexAxis:'y',
+    extraTooltip:{
+      afterLabel: ctx => {
+        const d = data[ctx.dataIndex];
+        return d.diff!==null ? `Δ último periodo: ${d.diff>0?'▲':'▼'} ${Math.abs(d.diff)}%` : '';
+      }
+    }
+  });
+}
+
+function buildTopFact() {
+  const grp = document.getElementById('top-fact-grp').value;
+  const rs = document.getElementById('top-fact-rs').value;
+  const src = rs ? D.filter(r=>r.razonSocial===rs) : D;
+
+  const keyFn = r => grp==='area' ? r.area : grp==='rs' ? r.razonSocial : r.serie;
+  const keys = [...new Set(src.map(keyFn))];
+  const mesSort = uniqMesSort();
+  const data = keys.map(k => {
+    const rows = src.filter(r=>keyFn(r)===k);
+    const total = sumF(rows,'clicBase');
+    const lastMs = mesSort[mesSort.length-1], prevMs = mesSort[mesSort.length-2];
+    const lastV = sumF(rows.filter(r=>r.mesSort===lastMs),'clicBase');
+    const prevV = sumF(rows.filter(r=>r.mesSort===prevMs),'clicBase');
+    const diff = prevV ? ((lastV-prevV)/prevV*100).toFixed(1) : null;
+    return {k, total, diff};
+  }).sort((a,b)=>b.total-a.total).slice(0,10);
+
+  mkChart('ch-top-fact','bar',{
+    labels: data.map(d=>d.k),
+    datasets:[{label:'S/ Clic+Base',data:data.map(d=>d.total),backgroundColor:'#10b98188',borderColor:'#10b981',borderWidth:1.5,borderRadius:5}]
+  },{indexAxis:'y',yLabel:'S/',
+    extraTooltip:{
+      afterLabel: ctx => {
+        const d = data[ctx.dataIndex];
+        return d.diff!==null ? `Δ último periodo: ${d.diff>0?'▲':'▼'} ${Math.abs(d.diff)}%` : '';
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// VOLUMETRÍA
+// ══════════════════════════════════════════════════════
+function clearFilt(tab) {
+  if (tab==='v') { document.getElementById('v-rs').value=''; document.getElementById('v-per').value=''; buildVol(); }
+  if (tab==='f') { document.getElementById('f-rs').value=''; document.getElementById('f-per').value=''; buildFact(); }
+}
+
+function buildVol() {
+  const rs = document.getElementById('v-rs').value;
+  const per = document.getElementById('v-per').value;
+  const info = document.getElementById('v-finfo');
+  const parts = [rs,per].filter(Boolean);
+  if (info) info.textContent = parts.length ? `Filtrando: ${parts.join(' · ')}` : 'Mostrando todos los datos';
+
+  const src = filterData(rs, per);
+  const mesData = getMesData(src);
+
+  // KPIs
+  const tp = sumF(src,'totalPaginas'), bn = sumF(src,'paginasBN'), col = sumF(src,'paginasColor');
+  const ser = [...new Set(src.map(r=>r.serie))].length || 1;
+  const mesCount = [...new Set(src.map(r=>r.mesSort))].length || 1;
+  s('vk-tp', fmt(tp)); s('vk-tp-s', per||'acumulado');
+  s('vk-bn', fmt(bn)); s('vk-bn-s', pct(bn,tp));
+  s('vk-col', fmt(col)); s('vk-col-s', pct(col,tp));
+  s('vk-mix', pct(col,tp));
+  s('vk-pe', fmt(Math.round(tp/(ser*mesCount))));
+
+  // Line chart first
+  buildVolLine();
+
+  // Var table
+  const varBN = calcVar(mesData.map(m=>m.bn));
+  const varC = calcVar(mesData.map(m=>m.color));
+  const varT = calcVar(mesData.map(m=>m.total));
+  let h = `<thead><tr><th>Periodo</th><th>Pág. B/N</th><th>Δ% B/N</th><th>Pág. Color</th><th>Δ% Color</th><th>Total Pág.</th><th>Δ% Total</th></tr></thead><tbody>`;
+  mesData.forEach((m,i) => { h += `<tr><td><b>${m.mes}</b></td><td class="mn">${fmt(m.bn)}</td><td>${i?varCell(varBN[i-1]):'<span class="vn">—</span>'}</td><td class="mn">${fmt(m.color)}</td><td>${i?varCell(varC[i-1]):'<span class="vn">—</span>'}</td><td class="mn"><b>${fmt(m.total)}</b></td><td>${i?varCell(varT[i-1]):'<span class="vn">—</span>'}</td></tr>`; });
+  document.getElementById('tb-var-vol').innerHTML = h + '</tbody>';
+
+  // Var charts
+  const mLabels = mesData.map(m=>m.mes).slice(1);
+  mkChart('ch-var-bn','bar',{labels:mLabels,datasets:[{label:'Δ% B/N',data:varBN,backgroundColor:varBN.map(v=>v>=0?'#10b98188':'#ef444488'),borderRadius:4}]},{yLabel:'%',legend:false});
+  mkChart('ch-var-col','bar',{labels:mLabels,datasets:[{label:'Δ% Color',data:varC,backgroundColor:varC.map(v=>v>=0?'#10b98188':'#ef444488'),borderRadius:4}]},{yLabel:'%',legend:false});
+
+  // Resumen mensual table
+  let h2 = `<thead><tr><th>Periodo</th><th>Pág. B/N</th><th>Pág. Color</th><th>Total</th><th>Mix Color</th><th>Equipos</th></tr></thead><tbody>`;
+  mesData.forEach(m => { h2 += `<tr><td><b>${m.mes}</b></td><td class="mn">${fmt(m.bn)}</td><td class="mn">${fmt(m.color)}</td><td class="mn"><b>${fmt(m.total)}</b></td><td>${pct(m.color,m.total)}</td><td>${m.equipos}</td></tr>`; });
+  document.getElementById('tb-vol-mes').innerHTML = h2 + '</tbody>';
+
+  buildVTopSede();
+}
+
+function buildVolLine() {
+  const q = (document.getElementById('v-search')?.value||'').trim().toLowerCase();
+  const mesSort = uniqMesSort();
+  const mLabels = mesSort.map(ms => D.find(r=>r.mesSort===ms)?.mes||ms);
+  let datasets = [];
+
+  if (!q) {
+    // General line
+    const totals = mesSort.map(ms => sumF(D.filter(r=>r.mesSort===ms),'totalPaginas'));
+    const varArr = [null,...calcVar(totals)];
+    datasets = [{label:'Total General',data:totals,borderColor:'#0066ff',backgroundColor:'#0066ff18',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#0066ff',
+      datalabels:{display:false}}];
+    mkChart('ch-vol-line','line',{labels:mLabels,datasets},{
+      yLabel:'Páginas',legend:false,
+      extraTooltip:{afterLabel: ctx=>{const v=varArr[ctx.dataIndex];return v!=null?`Δ vs anterior: ${v>0?'▲':'▼'} ${Math.abs(v)}%`:''}}
+    });
+  } else {
+    // Filter by serie, modelo, RS
+    const filtered = D.filter(r=>r.serie.toLowerCase().includes(q)||r.modelo.toLowerCase().includes(q)||r.razonSocial.toLowerCase().includes(q));
+    const keys = [...new Set(filtered.map(r=>r.serie))].slice(0,8);
+    const colors = ['#0066ff','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#64748b'];
+    datasets = keys.map((k,i) => {
+      const totals = mesSort.map(ms=>sumF(filtered.filter(r=>r.serie===k&&r.mesSort===ms),'totalPaginas'));
+      return {label:k,data:totals,borderColor:colors[i%8],backgroundColor:colors[i%8]+'22',fill:false,tension:.35,pointRadius:4};
+    });
+    mkChart('ch-vol-line','line',{labels:mLabels,datasets},{yLabel:'Páginas'});
+  }
+}
+
+function buildVTopSede() {
+  const per = document.getElementById('v-top-per').value;
+  const src = per ? D.filter(r=>r.mes===per) : D;
+  const areas = [...new Set(D.map(r=>r.area))];
+  const mesSort = uniqMesSort();
+
+  const data = areas.map(a => {
+    const rows = src.filter(r=>r.area===a);
+    const total = sumF(rows,'totalPaginas');
+    const lastMs = mesSort[mesSort.length-1], prevMs = mesSort[mesSort.length-2];
+    const lv = sumF(D.filter(r=>r.area===a&&r.mesSort===lastMs),'totalPaginas');
+    const pv = sumF(D.filter(r=>r.area===a&&r.mesSort===prevMs),'totalPaginas');
+    const diff = pv ? ((lv-pv)/pv*100).toFixed(1) : null;
+    const rs = D.find(r=>r.area===a)?.razonSocial||'';
+    return {a,total,diff,rs};
+  }).filter(d=>d.total>0).sort((a,b)=>b.total-a.total);
+
+  mkChart('ch-v-sede','bar',{
+    labels:data.map(d=>d.a),
+    datasets:[{label:'Páginas',data:data.map(d=>d.total),backgroundColor:'#0066ff88',borderColor:'#0066ff',borderWidth:1.5,borderRadius:5}]
+  },{indexAxis:'y',
+    extraTooltip:{
+      afterBody: items => {
+        const d = data[items[0].dataIndex];
+        return [`Razón Social: ${d.rs}`, d.diff!=null?`Δ último periodo: ${d.diff>0?'▲':'▼'} ${Math.abs(d.diff)}%`:''];
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// FACTURACIÓN
+// ══════════════════════════════════════════════════════
+function buildFact() {
+  const rs = document.getElementById('f-rs').value;
+  const per = document.getElementById('f-per').value;
+  const info = document.getElementById('f-finfo');
+  const parts = [rs,per].filter(Boolean);
+  if (info) info.textContent = parts.length ? `Filtrando: ${parts.join(' · ')}` : 'Mostrando todos los datos';
+
+  const src = filterData(rs, per);
+  const mesData = getMesData(src);
+
+  // KPIs
+  const ft = sumF(src,'clicBase'), fc = sumF(src,'total'), fb = sumF(src,'base');
+  const tp = sumF(src,'totalPaginas');
+  s('fk-ft', `S/ ${fmtD(ft)}`); s('fk-ft-s', per||'acumulado');
+  s('fk-fc', `S/ ${fmtD(fc)}`);
+  s('fk-fb', `S/ ${fmtD(fb)}`); s('fk-fb-p', ft?(fb/ft*100).toFixed(1)+'% del total':'—');
+  s('fk-cp', tp?`S/ ${(fc/tp).toFixed(4)}`:'—');
+  s('fk-rb', ft?`${(fb/ft*100).toFixed(1)}% / ${(fc/ft*100).toFixed(1)}%`:'—');
+
+  // Clic BN & Color cards (Facturacion)
+  const fClicBN  = sumF(src,'paginasBN')    * CLIC_BN;
+  const fClicCol = sumF(src,'paginasColor') * CLIC_COLOR;
+  s('fk-cbn',  `S/ ${fmtD(fClicBN)}`);
+  s('fk-ccol', `S/ ${fmtD(fClicCol)}`);
+  // delta vs previous period for fk
+  const fSrc = filterData(rs, per);
+  const msAll = uniqMesSort();
+  const fPrevMs = per ? null : msAll[msAll.length-2];
+  if (fPrevMs && !per) {
+    const prevSrc = rs ? D.filter(r=>r.razonSocial===rs&&r.mesSort===fPrevMs) : D.filter(r=>r.mesSort===fPrevMs);
+    const pfClicBN  = sumF(prevSrc,'paginasBN')    * CLIC_BN;
+    const pfClicCol = sumF(prevSrc,'paginasColor') * CLIC_COLOR;
+    const dibEl1 = document.getElementById('fk-cbn-d');
+    const dibEl2 = document.getElementById('fk-ccol-d');
+    if(dibEl1) dibEl1.innerHTML = diffBadge(fClicBN,  pfClicBN);
+    if(dibEl2) dibEl2.innerHTML = diffBadge(fClicCol, pfClicCol);
+  }
+
+  buildFactLine();
+
+  // Var table
+  const varF = calcVar(mesData.map(m=>m.fact));
+  const varPBN = calcVar(mesData.map(m=>m.precioBN));
+  const varPC = calcVar(mesData.map(m=>m.precioColor));
+  let h = `<thead><tr><th>Periodo</th><th>S/ B/N</th><th>Δ% B/N</th><th>S/ Color</th><th>Δ% Color</th><th>S/ Clic+Base</th><th>Δ% Total</th></tr></thead><tbody>`;
+  mesData.forEach((m,i) => { h += `<tr><td><b>${m.mes}</b></td><td class="mn">S/ ${fmtD(m.precioBN)}</td><td>${i?varCell(varPBN[i-1]):'<span class="vn">—</span>'}</td><td class="mn">S/ ${fmtD(m.precioColor)}</td><td>${i?varCell(varPC[i-1]):'<span class="vn">—</span>'}</td><td class="mn"><b>S/ ${fmtD(m.fact)}</b></td><td>${i?varCell(varF[i-1]):'<span class="vn">—</span>'}</td></tr>`; });
+  document.getElementById('tb-var-fact').innerHTML = h + '</tbody>';
+
+  // Charts
+  const mLabels1 = mesData.map(m=>m.mes).slice(1);
+  mkChart('ch-var-fact','bar',{labels:mLabels1,datasets:[{label:'Δ% Facturación',data:varF,backgroundColor:varF.map(v=>v>=0?'#10b98188':'#ef444488'),borderRadius:4}]},{yLabel:'%',legend:false});
+  mkChart('ch-comp-fact','bar',{labels:mesData.map(m=>m.mes),datasets:[
+    {label:'Base',data:mesData.map(m=>m.base),backgroundColor:'#64748b88',borderRadius:3,stack:'f'},
+    {label:'Clic',data:mesData.map(m=>m.clic),backgroundColor:'#0066ff88',borderRadius:3,stack:'f'},
+  ]},{stacked:true,yLabel:'S/'});
+
+  // Resumen
+  let h2 = `<thead><tr><th>Periodo</th><th>S/ B/N</th><th>S/ Color</th><th>S/ Clic</th><th>S/ Base</th><th>S/ Total</th></tr></thead><tbody>`;
+  mesData.forEach(m => { h2 += `<tr><td><b>${m.mes}</b></td><td class="mn">S/${fmtD(m.precioBN)}</td><td class="mn">S/${fmtD(m.precioColor)}</td><td class="mn">S/${fmtD(m.clic)}</td><td class="mn">S/${fmtD(m.base)}</td><td class="mn"><b>S/${fmtD(m.fact)}</b></td></tr>`; });
+  document.getElementById('tb-fact-mes').innerHTML = h2 + '</tbody>';
+
+  buildFTopSede();
+
+  // Clic breakdown chart Facturacion tab
+  const mesDataF = getMesData(src);
+  buildClicBreakdown('ch-clic-breakdown-f', mesDataF);
+}
+
+function buildFactLine() {
+  const q = (document.getElementById('f-search')?.value||'').trim().toLowerCase();
+  const mesSort = uniqMesSort();
+  const mLabels = mesSort.map(ms => D.find(r=>r.mesSort===ms)?.mes||ms);
+
+  if (!q) {
+    const totals = mesSort.map(ms => sumF(D.filter(r=>r.mesSort===ms),'clicBase'));
+    const varArr = [null,...calcVar(totals)];
+    mkChart('ch-fact-line','line',{labels:mLabels,datasets:[{label:'Clic+Base General',data:totals,borderColor:'#10b981',backgroundColor:'#10b98118',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#10b981'}]},{
+      yLabel:'S/',legend:false,
+      extraTooltip:{afterLabel: ctx=>{const v=varArr[ctx.dataIndex];return v!=null?`Δ vs anterior: ${v>0?'▲':'▼'} ${Math.abs(v)}%`:''}}
+    });
+  } else {
+    const filtered = D.filter(r=>r.serie.toLowerCase().includes(q)||r.modelo.toLowerCase().includes(q)||r.razonSocial.toLowerCase().includes(q));
+    const keys = [...new Set(filtered.map(r=>r.serie))].slice(0,8);
+    const colors = ['#10b981','#0066ff','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#64748b'];
+    const datasets = keys.map((k,i) => {
+      const totals = mesSort.map(ms=>sumF(filtered.filter(r=>r.serie===k&&r.mesSort===ms),'clicBase'));
+      return {label:k,data:totals,borderColor:colors[i%8],backgroundColor:colors[i%8]+'22',fill:false,tension:.35,pointRadius:4};
+    });
+    mkChart('ch-fact-line','line',{labels:mLabels,datasets},{yLabel:'S/'});
+  }
+}
+
+function buildFTopSede() {
+  const per = document.getElementById('f-top-per').value;
+  const src = per ? D.filter(r=>r.mes===per) : D;
+  const areas = [...new Set(D.map(r=>r.area))];
+  const mesSort = uniqMesSort();
+
+  const data = areas.map(a => {
+    const rows = src.filter(r=>r.area===a);
+    const total = sumF(rows,'clicBase');
+    const lv = sumF(D.filter(r=>r.area===a&&r.mesSort===mesSort[mesSort.length-1]),'clicBase');
+    const pv = sumF(D.filter(r=>r.area===a&&r.mesSort===mesSort[mesSort.length-2]),'clicBase');
+    const diff = pv ? ((lv-pv)/pv*100).toFixed(1) : null;
+    const rs = D.find(r=>r.area===a)?.razonSocial||'';
+    return {a,total,diff,rs};
+  }).filter(d=>d.total>0).sort((a,b)=>b.total-a.total);
+
+  mkChart('ch-f-sede','bar',{
+    labels:data.map(d=>d.a),
+    datasets:[{label:'S/ Clic+Base',data:data.map(d=>d.total),backgroundColor:'#10b98188',borderColor:'#10b981',borderWidth:1.5,borderRadius:5}]
+  },{indexAxis:'y',yLabel:'S/',
+    extraTooltip:{
+      afterBody: items => {
+        const d = data[items[0].dataIndex];
+        return [`Razón Social: ${d.rs}`,d.diff!=null?`Δ último periodo: ${d.diff>0?'▲':'▼'} ${Math.abs(d.diff)}%`:''];
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// CLIC BREAKDOWN CHART (shared)
+// ══════════════════════════════════════════════════════
+function buildClicBreakdown(canvasId, mesData) {
+  const labels = mesData.map(m => m.mes);
+  const clicBNData    = mesData.map(m => +(m.bn    * CLIC_BN).toFixed(2));
+  const clicColorData = mesData.map(m => +(m.color * CLIC_COLOR).toFixed(2));
+  const baseData      = mesData.map(m => +m.base.toFixed(2));
+
+  mkChart(canvasId, 'bar', {
+    labels,
+    datasets: [
+      { label: 'Base Fija',        data: baseData,      backgroundColor: '#94a3b888', borderColor: '#94a3b8', borderWidth: 1.5, borderRadius: 3, stack: 'f' },
+      { label: 'Clic Mono (B/N)',  data: clicBNData,    backgroundColor: '#0066ff88', borderColor: '#0066ff', borderWidth: 1.5, borderRadius: 3, stack: 'f' },
+      { label: 'Clic Color',       data: clicColorData, backgroundColor: '#f59e0b88', borderColor: '#f59e0b', borderWidth: 1.5, borderRadius: 3, stack: 'f' },
+    ]
+  }, { stacked: true, yLabel: 'S/' });
+}
+
+// ══════════════════════════════════════════════════════
+// FLOTA
+// ══════════════════════════════════════════════════════
+function buildFlota() {
+  const seriesProd = [...new Set(D.filter(r=>r.estado.toLowerCase().includes('prod')).map(r=>r.serie))];
+  const seriesCamb = [...new Set(D.filter(r=>r.estado.toLowerCase().includes('camb')).map(r=>r.serie))];
+  s('fl-prod', seriesProd.length); s('fl-camb', seriesCamb.length||'0');
+  s('fl-inac', D.filter(r=>r.totalPaginas===0).length);
+  s('fl-mod', [...new Set(D.map(r=>r.modelo))].length);
+
+  // Estado chart
+  const estados = uniq('estado');
+  mkChart('ch-fl-estado','doughnut',{
+    labels:estados,
+    datasets:[{data:estados.map(e=>[...new Set(D.filter(r=>r.estado===e).map(r=>r.serie))].length),backgroundColor:['#10b981','#ef4444','#f59e0b','#64748b'],borderWidth:0,hoverOffset:5}]
+  },{});
+
+  // Area fact chart
+  const areas = [...new Set(D.map(r=>r.area))];
+  const aFact = areas.map(a=>({a,f:sumF(D.filter(r=>r.area===a),'clicBase')})).sort((a,b)=>b.f-a.f);
+  mkChart('ch-fl-area','bar',{
+    labels:aFact.map(a=>a.a),
+    datasets:[{label:'S/ Clic+Base',data:aFact.map(a=>a.f),backgroundColor:'#0066ff88',borderColor:'#0066ff',borderWidth:1.5,borderRadius:5}]
+  },{indexAxis:'y',yLabel:'S/',legend:false});
+
+  // Flota table
+  const series = [...new Set(D.map(r=>r.serie))];
+  let h = `<thead><tr><th>Serie</th><th>Modelo</th><th>Área / Sede</th><th>Razón Social</th><th>Estado</th><th>IP</th><th>Fin B/N (Total Mono)</th><th>Fin Color (Total Color)</th><th>Prom BN/Mes</th><th>Prom Color/Mes</th><th>Meses</th><th>Base Mensual</th><th>S/ Clic+Base</th></tr></thead><tbody>`;
+  series.forEach(s_ => {
+    const rows = D.filter(r=>r.serie===s_);
+    const last = rows[rows.length-1];
+    const mesesCount = [...new Set(rows.map(r=>r.mesSort))].length;
+    const finBN = last.finBN;
+    const finColor = last.finColor;
+    const promBN = mesesCount ? Math.round(sumF(rows,'paginasBN')/mesesCount) : 0;
+    const promColor = mesesCount ? Math.round(sumF(rows,'paginasColor')/mesesCount) : 0;
+    const tFact = sumF(rows,'clicBase');
+    // Base mensual: from a Produccion row (any periodo)
+    const prodRow = rows.find(r=>r.estado.toLowerCase().includes('prod'));
+    const baseMens = prodRow ? prodRow.base : last.base;
+    const estado = last.estado;
+    const chip = estado.toLowerCase().includes('prod') ? 'c-prod' : estado.toLowerCase().includes('camb') ? 'c-camb' : 'c-oth';
+    h += `<tr>
+      <td class="mn">${s_}</td><td>${last.modelo}</td><td>${last.area}</td><td>${last.razonSocial}</td>
+      <td><span class="chip ${chip}">${estado}</span></td>
+      <td class="mn">${last.ip}</td>
+      <td class="mn"><b>${fmt(finBN)}</b></td>
+      <td class="mn"><b>${fmt(finColor)}</b></td>
+      <td class="mn">${fmt(promBN)}</td>
+      <td class="mn">${fmt(promColor)}</td>
+      <td style="text-align:center">${mesesCount}</td>
+      <td class="mn">S/ ${fmtD(baseMens)}</td>
+      <td class="mn">S/ ${fmtD(tFact)}</td>
+    </tr>`;
+  });
+  document.getElementById('tb-flota').innerHTML = h + '</tbody>';
+}
+
+// ══════════════════════════════════════════════════════
+// BÚSQUEDA
+// ══════════════════════════════════════════════════════
+function clearSearch() {
+  document.getElementById('b-q').value='';
+  document.getElementById('b-rs').value='';
+  runSearch();
+}
+
+function runSearch() {
+  const q = document.getElementById('b-q').value.trim().toLowerCase();
+  const rs = document.getElementById('b-rs').value;
+  const container = document.getElementById('b-results');
+  if (!q && !rs) { container.innerHTML = `<div class="empty">Escribe una serie o modelo para ver su histórico completo</div>`; return; }
+
+  let src = D;
+  if (q) src = src.filter(r=>r.serie.toLowerCase().includes(q)||r.modelo.toLowerCase().includes(q));
+  if (rs) src = src.filter(r=>r.razonSocial===rs);
+  const series = [...new Set(src.map(r=>r.serie))];
+  if (!series.length) { container.innerHTML = `<div class="empty">No se encontraron equipos con esos criterios.</div>`; return; }
+
+  const mesSort = uniqMesSort();
+  let html = '';
+  series.forEach(s_ => {
+    const rows = D.filter(r=>r.serie===s_).sort((a,b)=>a.mesSort.localeCompare(b.mesSort));
+    const last = rows[rows.length-1];
+    const tPag = sumF(rows,'totalPaginas'), tFact = sumF(rows,'clicBase');
+    const chip = last.estado.toLowerCase().includes('prod')?'c-prod':'c-camb';
+    html += `<div class="eq-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div><div style="font-size:14px;font-weight:700">${last.modelo}</div>
+          <div style="font-size:11px;color:var(--tm);font-family:'Roboto Mono',monospace">${s_} · ${last.ip}</div></div>
+        <span class="chip ${chip}">${last.estado}</span>
+      </div>
+      <div class="eq-grid">
+        <div><label>Área</label><span>${last.area}</span></div>
+        <div><label>Razón Social</label><span>${last.razonSocial}</span></div>
+        <div><label>Sede</label><span>${last.tienda||'—'}</span></div>
+        <div><label>Total Páginas</label><span>${fmt(tPag)}</span></div>
+        <div><label>Total Facturado</label><span>S/ ${fmtD(tFact)}</span></div>
+        <div><label>Base/Mes</label><span>S/ ${fmtD(last.base)}</span></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:14px">
+        <table><thead><tr><th>Periodo</th><th>Pág B/N</th><th>Pág Color</th><th>Total Pág</th><th>S/ B/N</th><th>S/ Color</th><th>S/ Clic+Base</th></tr></thead><tbody>`;
+    rows.forEach(r => {
+      html += `<tr><td><b>${r.mes}</b></td><td class="mn">${fmt(r.paginasBN)}</td><td class="mn">${fmt(r.paginasColor)}</td><td class="mn"><b>${fmt(r.totalPaginas)}</b></td><td class="mn">S/${fmtD(r.precioBN)}</td><td class="mn">S/${fmtD(r.precioColor)}</td><td class="mn"><b>S/${fmtD(r.clicBase)}</b></td></tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════
+function sw(tab, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+tab).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>
